@@ -30,7 +30,7 @@ public class NoteController : ControllerBase
     public async Task<List<NoteDto>> GetAllAsync()
     {
         if (!_context.Notes.Any()) return new List<NoteDto>();
-        var notesEntities = await _context.Notes.ToListAsync();
+        var notesEntities = await _context.Notes.Where(n => n.UserId == int.Parse(User.FindFirst("UserId").Value)).ToListAsync();
         
         return _mapper.Map<List<NoteDto>>(notesEntities);
     }
@@ -51,6 +51,7 @@ public class NoteController : ControllerBase
             Title = dto.Title,
             Content = dto.Content,
             CreatedAt = DateTime.UtcNow,
+            UserId = int.Parse(User.FindFirst("UserId")?.Value)
         };
         
         _context.Notes.Add(note);
